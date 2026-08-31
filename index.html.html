@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Design by Muay - Bright Arcade CRM</title>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #a1c4fd 100%);
+            --primary-pop: #ff2a85;
+            --secondary-pop: #7c3aed;
+            --accent-cyan: #00e5ff;
+            --accent-yellow: #ffc700;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --text-main: #2d3748;
+            --text-sub: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Kanit', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- Header --- */
+        header {
+            padding: 16px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .title-brand {
+            font-family: 'Fredoka', 'Kanit', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary-pop), var(--secondary-pop));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-crm {
+            background: linear-gradient(135deg, #7c3aed, #6366f1);
+            color: #fff;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-crm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+        }
+
+        /* --- Main Layout --- */
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        /* --- Glass Card --- */
+        .glass-card {
+            background: var(--card-bg);
+            border-radius: 28px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .form-header h2 {
+            font-size: 1.6rem;
+            color: var(--secondary-pop);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-header p {
+            color: var(--text-sub);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            color: #1e293b;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-pop);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(255, 42, 133, 0.15);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary-pop), #ff6b8b);
+            border: none;
+            border-radius: 16px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 42, 133, 0.3);
+            transition: all 0.3s;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(255, 42, 133, 0.4);
+        }
+
+        /* --- Arcade Game Section --- */
+        .game-card {
+            background: var(--card-bg);
+            border-radius: 28px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            position: relative;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            background: #f1f5f9;
+            border-radius: 16px;
+            font-weight: bold;
+        }
+
+        .stat-box {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.2rem;
+        }
+
+        .stat-box.score { color: var(--primary-pop); }
+        .stat-box.timer { color: var(--secondary-pop); }
+
+        .game-canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            height: 420px;
+            margin: 0 auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.1);
+            background: linear-gradient(to bottom, #87CEEB, #E0F6FF);
+            border: 4px solid #fff;
+        }
+
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        .btn-start-game {
+            margin-top: 15px;
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+            transition: all 0.3s;
+        }
+
+        .btn-start-game:disabled {
+            background: #cbd5e1;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .btn-start-game:not(:disabled):hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        /* --- Overlay Banner --- */
+        .game-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        /* --- Modals --- */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background: #fff;
+            border-radius: 28px;
+            padding: 35px;
+            max-width: 550px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .coupon-box {
+            background: #fdf2f8;
+            border: 2px dashed var(--primary-pop);
+            padding: 15px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.6rem;
+            color: var(--primary-pop);
+            border-radius: 16px;
+            margin: 20px 0;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 1.8rem;
+            color: #94a3b8;
+            cursor: pointer;
+        }
+
+        /* CRM Table */
+        .crm-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+
+        .crm-table th, .crm-table td {
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        .crm-table th {
+            background: #f1f5f9;
+            color: var(--secondary-pop);
+        }
+
+        @media (max-width: 850px) {
+            .container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="title-brand">
+            <i class="fa-solid fa-gamepad" style="color: var(--primary-pop);"></i> Game Design by Muay
+        </div>
+        <button class="btn-crm" onclick="openCrmModal()">
+            <i class="fa-solid fa-database"></i> แดชบอร์ด CRM
+        </button>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+
+        <!-- CRM Customer Data Collection Form -->
+        <div class="glass-card">
+            <div class="form-header">
+                <h2><i class="fa-solid fa-sparkles"></i> ลงทะเบียนรับสิทธิ์เล่นเกม</h2>
+                <p>กรอกข้อมูลสั้นๆ เพื่อปลดล็อกเกมตะลุยเก็บของขวัญและรับส่วนลดพิเศษ (CRM Lead)</p>
+            </div>
+            
+            <form id="crmForm" onsubmit="handleCrmSubmit(event)">
+                <div class="form-group">
+                    <label><i class="fa-solid fa-user"></i> ชื่อ - นามสกุล *</label>
+                    <input type="text" id="fullname" class="form-control" placeholder="เช่น สุภาพร แสนดี" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-envelope"></i> อีเมล *</label>
+                    <input type="email" id="email" class="form-control" placeholder="name@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-phone"></i> เบอร์โทรศัพท์ *</label>
+                    <input type="tel" id="phone" class="form-control" placeholder="08X-XXX-XXXX" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-heart"></i> สไตล์รางวัลที่คุณชอบที่สุด</label>
+                    <select id="interest" class="form-control">
+                        <option value="ส่วนลดซื้อสินค้า">ส่วนลดซื้อสินค้าช้อปปิ้ง</option>
+                        <option value="เติมเกม / VIP Pass">บัตรเติมเกม / VIP Game Pass</option>
+                        <option value="คูปองเครื่องดื่มฟรี">คูปองเครื่องดื่ม / อาหารฟรี</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <i class="fa-solid fa-unlock"></i> ยืนยันข้อมูลเพื่อเริ่มเล่นเกม!
+                </button>
+            </form>
+        </div>
+
+        <!-- Arcade Catcher Game -->
+        <div class="game-card">
+            <div class="game-header">
+                <div class="stat-box score"><i class="fa-solid fa-star"></i> คะแนน: <span id="scoreDisplay">0</span></div>
+                <div class="stat-box timer"><i class="fa-solid fa-clock"></i> เวลา: <span id="timerDisplay">15</span>s</div>
+            </div>
+
+            <div class="game-canvas-container">
+                <canvas id="gameCanvas" width="400" height="420"></canvas>
+                
+                <div class="game-overlay" id="gameOverlay">
+                    <i class="fa-solid fa-basket-shopping" style="font-size: 3.5rem; color: var(--primary-pop); margin-bottom: 15px;"></i>
+                    <h3 style="color: var(--secondary-pop); font-size: 1.4rem; margin-bottom: 8px;">Lucky Drop Catcher</h3>
+                    <p style="color: var(--text-sub); font-size: 0.9rem; margin-bottom: 15px;">ลากตะกร้าเก็บ 🎁 ของขวัญ และ ⭐ ดาว<br>⚠️ หลบหลีก 💣 ระเบิดให้ดี!</p>
+                    <p id="lockMsg" style="color: #ef4444; font-weight: bold; font-size: 0.85rem;">🔒 กรอกฟอร์ม CRM ด้านซ้ายเพื่อปลดล็อก</p>
+                </div>
+            </div>
+
+            <button class="btn-start-game" id="startGameBtn" onclick="startGame()" disabled>
+                <i class="fa-solid fa-play"></i> เริ่มเล่นเกมตะลุยเก็บรางวัล!
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Prize Result Modal -->
+    <div class="modal" id="prizeModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('prizeModal')">&times;</span>
+            <div style="font-size: 4rem; color: var(--accent-yellow); margin-bottom: 10px;"><i class="fa-solid fa-trophy"></i></div>
+            <h2 style="color: var(--secondary-pop); font-size: 1.8rem;">จบเกมแล้ว! สรุปผลรางวัล</h2>
+            <p id="finalScoreText" style="font-size: 1.2rem; font-weight: bold; color: var(--primary-pop); margin-top: 5px;"></p>
+            <p id="prizeTitle" style="font-size: 1.3rem; font-weight: bold; color: #1e293b; margin-top: 10px;"></p>
+            
+            <div class="coupon-box" id="couponCode">MUAY-WIN-888</div>
+            <p style="font-size: 0.85rem; color: var(--text-sub);">ระบบได้บันทึกคะแนนและรางวัลของคุณลงในฐานข้อมูล CRM เรียบร้อยแล้ว</p>
+        </div>
+    </div>
+
+    <!-- CRM Admin Dashboard Modal -->
+    <div class="modal" id="crmModal">
+        <div class="modal-content" style="max-width: 750px; text-align: left;">
+            <span class="close-btn" onclick="closeModal('crmModal')">&times;</span>
+            <h2 style="color: var(--secondary-pop); margin-bottom: 5px;"><i class="fa-solid fa-database"></i> รายชื่อลูกค้าในระบบ CRM</h2>
+            <p style="color: var(--text-sub); font-size: 0.9rem;">ข้อมูลการเล่นเกมและรางวัลที่ลูกค้าได้รับจะถูกเก็บใน LocalStorage</p>
+            
+            <div style="max-height: 280px; overflow-y: auto; margin-top: 15px;">
+                <table class="crm-table">
+                    <thead>
+                        <tr>
+                            <th>เวลา</th>
+                            <th>ชื่อ-นามสกุล</th>
+                            <th>อีเมล</th>
+                            <th>เบอร์โทร</th>
+                            <th>คะแนน</th>
+                            <th>รางวัลที่ได้</th>
+                        </tr>
+                    </thead>
+                    <tbody id="crmTableBody"></tbody>
+                </table>
+            </div>
+            
+            <div style="margin-top: 20px; display: flex; justify-content: space-between;">
+                <button onclick="exportCRM()" style="background: #10b981; color:#fff; border:none; padding:10px 18px; border-radius:12px; font-weight:bold; cursor:pointer;">
+                    <i class="fa-solid fa-file-csv"></i> ดาวน์โหลด CSV
+                </button>
+                <button onclick="clearCRM()" style="background: #fee2e2; color:#ef4444; border:1px solid #fca5a5; padding:10px 18px; border-radius:12px; cursor:pointer;">
+                    ล้างข้อมูลทั้งหมด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Logic Script -->
+    <script>
+        // Web Audio Synthesizer
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, type="sine", duration=0.1) {
+            try {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e){}
+        }
+
+        // Global Variables
+        let isRegistered = false;
+        let currentUser = null;
+        let canvas = document.getElementById("gameCanvas");
+        let ctx = canvas.getContext("2d");
+        
+        let score = 0;
+        let timeLeft = 15;
+        let gameInterval = null;
+        let spawnInterval = null;
+        let isPlaying = false;
+
+        // Player Basket
+        let basket = {
+            x: 160,
+            y: 360,
+            width: 80,
+            height: 20,
+            speed: 8
+        };
+
+        // Falling Items
+        let items = [];
+        const itemTypes = [
+            { type: 'gift', emoji: '🎁', score: 10, speed: 3.5, sound: 520 },
+            { type: 'star', emoji: '⭐', score: 20, speed: 4.5, sound: 780 },
+            { type: 'diamond', emoji: '💎', score: 30, speed: 5.5, sound: 950 },
+            { type: 'bomb', emoji: '💣', score: -15, speed: 4.0, sound: 180 }
+        ];
+
+        // CRM Form Handling
+        function handleCrmSubmit(e) {
+            e.preventDefault();
+            currentUser = {
+                fullname: document.getElementById("fullname").value,
+                email: document.getElementById("email").value,
+                phone: document.getElementById("phone").value,
+                interest: document.getElementById("interest").value,
+                time: new Date().toLocaleTimeString()
+            };
+
+            isRegistered = true;
+            document.getElementById("submitBtn").style.background = "#10b981";
+            document.getElementById("submitBtn").innerHTML = `<i class="fa-solid fa-check-circle"></i> ปลดล็อกเกมสำเร็จแล้ว!`;
+            document.getElementById("startGameBtn").disabled = false;
+            document.getElementById("gameOverlay").style.display = "none";
+            
+            playTone(600, "sine", 0.2);
+            initGameCanvas();
+        }
+
+        // Canvas Controls (Mouse & Touch)
+        function updateBasketPosition(clientX) {
+            let rect = canvas.getBoundingClientRect();
+            let mouseX = clientX - rect.left;
+            basket.x = mouseX - basket.width / 2;
+            if (basket.x < 0) basket.x = 0;
+            if (basket.x + basket.width > canvas.width) basket.x = canvas.width - basket.width;
+        }
+
+        canvas.addEventListener("mousemove", (e) => { if (isPlaying) updateBasketPosition(e.clientX); });
+        canvas.addEventListener("touchmove", (e) => { 
+            if (isPlaying && e.touches.length > 0) {
+                updateBasketPosition(e.touches[0].clientX);
+            }
+        });
+
+        // Game Loop
+        function initGameCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // Draw Basket
+            ctx.fillStyle = "#ff2a85";
+            ctx.beginPath();
+            ctx.roundRect(basket.x, basket.y, basket.width, basket.height, 10);
+            ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "14px Kanit";
+            ctx.fillText("🧺 ตะกร้า", basket.x + 15, basket.y + 15);
+        }
+
+        function startGame() {
+            if (!isRegistered || isPlaying) return;
+
+            isPlaying = true;
+            score = 0;
+            timeLeft = 15;
+            items = [];
+            document.getElementById("scoreDisplay").innerText = score;
+            document.getElementById("timerDisplay").innerText = timeLeft;
+            document.getElementById("startGameBtn").disabled = true;
+
+            // Timer Countdown
+            gameInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById("timerDisplay").innerText = timeLeft;
+                if (timeLeft <= 0) endGame();
+            }, 1000);
+
+            // Spawn Items
+            spawnInterval = setInterval(() => {
+                let randomType = itemTypes[Math.floor(Math.random() * itemTypes.length)];
+                items.push({
+                    x: Math.random() * (canvas.width - 30),
+                    y: -30,
+                    ...randomType
+                });
+            }, 450);
+
+            requestAnimationFrame(updateGame);
+        }
+
+        function updateGame() {
+            if (!isPlaying) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Basket
+            ctx.fillStyle = "#ff2a85";
+            ctx.beginPath();
+            ctx.roundRect(basket.x, basket.y, basket.width, basket.height, 10);
+            ctx.fill();
+
+            // Update & Draw Items
+            for (let i = items.length - 1; i >= 0; i--) {
+                let item = items[i];
+                item.y += item.speed;
+
+                // Render Emoji Item
+                ctx.font = "26px serif";
+                ctx.fillText(item.emoji, item.x, item.y);
+
+                // Collision Detection with Basket
+                if (
+                    item.y >= basket.y - 10 && item.y <= basket.y + basket.height &&
+                    item.x + 20 >= basket.x && item.x <= basket.x + basket.width
+                ) {
+                    score += item.score;
+                    if (score < 0) score = 0;
+                    document.getElementById("scoreDisplay").innerText = score;
+                    playTone(item.sound, item.type === 'bomb' ? 'sawtooth' : 'sine', 0.15);
+                    items.splice(i, 1);
+                    continue;
+                }
+
+                // Remove out of bounds items
+                if (item.y > canvas.height) {
+                    items.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(updateGame);
+        }
+
+        function endGame() {
+            isPlaying = false;
+            clearInterval(gameInterval);
+            clearInterval(spawnInterval);
+
+            // Determine Prize by Score
+            let prize = "";
+            if (score >= 150) prize = "🥇 รางวัลใหญ่ VIP Discount 70%";
+            else if (score >= 100) prize = "🥈 รางวัลคูปองส่วนลด 50%";
+            else if (score >= 50) prize = "🥉 รางวัลส่วนลด 30% + 500 พอยท์";
+            else prize = "🎁 รางวัลปลอบใจ คูปองส่วนลด 10%";
+
+            // Save to CRM
+            saveCrmData(score, prize);
+
+            // Trigger Confetti & Popup
+            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            playTone(880, "triangle", 0.4);
+
+            document.getElementById("finalScoreText").innerText = `ทำได้ทั้งหมด ${score} คะแนน!`;
+            document.getElementById("prizeTitle").innerText = prize;
+            document.getElementById("couponCode").innerText = "MUAY-FUN-" + Math.floor(1000 + Math.random() * 9000);
+            document.getElementById("prizeModal").style.display = "flex";
+            document.getElementById("startGameBtn").disabled = false;
+        }
+
+        // Save CRM Data to LocalStorage
+        function saveCrmData(score, prize) {
+            let records = JSON.parse(localStorage.getItem("muay_bright_crm") || "[]");
+            records.push({
+                ...currentUser,
+                score: score,
+                prize: prize
+            });
+            localStorage.setItem("muay_bright_crm", JSON.stringify(records));
+        }
+
+        // CRM Modal Logic
+        function openCrmModal() {
+            let records = JSON.parse(localStorage.getItem("muay_bright_crm") || "[]");
+            let tbody = document.getElementById("crmTableBody");
+            tbody.innerHTML = "";
+
+            if(records.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#94a3b8;">ยังไม่มีข้อมูลลูกค้าลงทะเบียน</td></tr>`;
+            } else {
+                records.forEach(r => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${r.time || '-'}</td>
+                            <td><b>${r.fullname}</b></td>
+                            <td>${r.email}</td>
+                            <td>${r.phone}</td>
+                            <td style="color:var(--primary-pop); font-weight:bold;">${r.score}</td>
+                            <td style="color:var(--secondary-pop); font-weight:bold;">${r.prize}</td>
+                        </tr>
+                    `;
+                });
+            }
+            document.getElementById("crmModal").style.display = "flex";
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = "none";
+        }
+
+        function clearCRM() {
+            if(confirm("ยืนยันการล้างข้อมูล CRM ทั้งหมด?")) {
+                localStorage.removeItem("muay_bright_crm");
+                openCrmModal();
+            }
+        }
+
+        function exportCRM() {
+            let records = JSON.parse(localStorage.getItem("muay_bright_crm") || "[]");
+            if(records.length === 0) return alert("ไม่มีข้อมูลสำหรับการดาวน์โหลด");
+            let csv = "Time,Fullname,Email,Phone,Interest,Score,Prize\n";
+            records.forEach(r => {
+                csv += `"${r.time}","${r.fullname}","${r.email}","${r.phone}","${r.interest}","${r.score}","${r.prize}"\n`;
+            });
+            let blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            let link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "Muay_CRM_BrightArcade_Data.csv";
+            link.click();
+        }
+
+        initGameCanvas();
+    </script>
+</body>
+</html>
